@@ -1,0 +1,23 @@
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  loki:
+    image: grafana/loki:3.1.0
+    ports: ["3100:3100"]
+    command: -config.file=/etc/loki/local-config.yaml
+  grafana:
+    image: grafana/grafana:11.1.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: change-me-local-only
+    depends_on: [prometheus, loki]
+  fluent-bit:
+    image: fluent/fluent-bit:3.1
+    volumes:
+      - ./fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./sample-logs:/var/log/demo:ro
+    depends_on: [loki]
